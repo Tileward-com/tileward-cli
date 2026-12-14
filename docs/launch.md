@@ -1,6 +1,7 @@
 # Coding agent CLIs
 
-`twcli launch` opens Claude Code, Codex, or opencode with Tileward as their model backend.
+`twcli launch` opens Claude Code, Codex, or opencode with your Tileward deployment as their model
+backend. Point the client at it first: see [Hosts](hosts.md).
 
 ```bash
 twcli launch claude

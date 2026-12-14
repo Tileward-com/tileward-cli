@@ -33,7 +33,7 @@ $ pip install tileward
 $ twcli auth login
 $ twcli keys create --label laptop --save
 
-$ twcli models list     # one row per served model: id, precision, context, price, compression
+$ twcli models list     # one row per model: id, precision, context, price, compression
 
 $ twcli chat "Say hello in one sentence."
 Hello there — good to meet you.
@@ -67,6 +67,10 @@ errors, and using Tileward from an OpenAI-compatible client. What follows is the
 | **Tileward Context** — recall the slice of history a question needs | `tw.context` | `twcli context` |
 | **Tileward Documents** — answers from your own files | `tw.documents` | `twcli docs` |
 | Account and API keys | `tw.keys`, `tw.account` | `twcli keys`, `twcli account` |
+
+Tileward Models come with enterprise and system-integrator deployments, in your cloud, on-prem or
+air-gapped. Point the client at yours before calling a model: see
+[Hosts](https://tileward-com.github.io/tileward-cli/hosts/).
 
 ## Install
 
@@ -104,7 +108,7 @@ export TILEWARD_API_KEY="tw_live_..."
 
 ```
 twcli auth login|logout|status          sign in, and see what this machine holds
-twcli models list|show                  what is served right now
+twcli models list|show                  what your deployment serves
 twcli chat [PROMPT]                     a conversation, or one answer to a prompt or pipe
 twcli guard check TEXT [--allow ...]    allow / deny, no generation
 twcli context recall|remember|pin|forget|topics|stats|threads|reset|purge
@@ -112,7 +116,7 @@ twcli docs ls|add|rm|search             your own files
 twcli keys list|create|rotate|revoke    mint and retire API keys
 twcli account show|usage|audit|savings  balance, plan, and history
 twcli config show|set|set-key|profiles  stored settings
-twcli launch claude|codex|opencode      open a coding agent CLI on a Tileward-served model
+twcli launch claude|codex|opencode      open a coding agent CLI on your deployment's model
 ```
 
 Some things it is built to do:
@@ -279,7 +283,7 @@ The chat surface is OpenAI-compatible, so anything that speaks OpenAI works by c
 from openai import OpenAI
 from tileward import openai_base_url
 
-client = OpenAI(base_url=openai_base_url(), api_key="tw_live_...")
+client = OpenAI(base_url=openai_base_url("https://YOUR_DEPLOYMENT"), api_key="tw_live_...")
 ```
 
 That helper exists so nobody has to guess whether `/v1` belongs on the end.

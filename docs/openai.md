@@ -8,7 +8,7 @@ from openai import OpenAI
 from tileward import Tileward, openai_base_url
 
 tw = Tileward(api_key="tw_live_...")
-client = OpenAI(base_url=openai_base_url(), api_key="tw_live_...")
+client = OpenAI(base_url=openai_base_url("https://YOUR_DEPLOYMENT"), api_key="tw_live_...")
 
 client.chat.completions.create(
     model=tw.models.default(),
@@ -16,20 +16,20 @@ client.chat.completions.create(
 )
 ```
 
-`openai_base_url()` exists so nobody has to guess whether `/v1` belongs on the end. It does — the
-value is `https://api.tileward.com/v1`. For a self-hosted deployment, pass your API host:
+`openai_base_url()` exists so nobody has to guess whether `/v1` belongs on the end. It does. Pass your
+deployment's API host:
 
 ```python
-openai_base_url("https://api.internal.example")
+openai_base_url("https://YOUR_DEPLOYMENT")
 ```
 
 ## Anything else that takes a base URL
 
 The same two changes work for the frameworks and gateways that wrap an OpenAI client. Set the base
-URL to `https://api.tileward.com/v1` and the key to a `tw_live_…` key.
+URL to your deployment's `/v1` and the key to a `tw_live_…` key.
 
 ```bash
-export OPENAI_BASE_URL="https://api.tileward.com/v1"
+export OPENAI_BASE_URL="https://YOUR_DEPLOYMENT/v1"
 export OPENAI_API_KEY="tw_live_..."
 ```
 
@@ -67,7 +67,7 @@ from tileward import Tileward, openai_base_url
 
 key = "tw_live_..."
 tw = Tileward(api_key=key, conversation="thread-42")
-oai = OpenAI(base_url=openai_base_url(), api_key=key)
+oai = OpenAI(base_url=openai_base_url("https://YOUR_DEPLOYMENT"), api_key=key)
 
 question = "when are we shipping?"
 if not tw.guard.allows(question, allow=["customer_support"]):

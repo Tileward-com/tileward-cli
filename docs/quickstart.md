@@ -28,6 +28,9 @@ check when something returns 401. [Keys and sessions](credentials.md) explains t
 
 ## 3. Call a model
 
+Tileward Models come with enterprise and system-integrator deployments, in your cloud, on-prem or
+air-gapped. Point the client at yours first, with the settings in [Hosts](hosts.md).
+
 ```bash
 twcli models list
 twcli chat "Summarise this repo's release process."

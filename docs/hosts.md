@@ -4,12 +4,16 @@ There are three, and they do not overlap.
 
 | Host | Serves | Authenticates with |
 | --- | --- | --- |
-| `api.tileward.com` | `/v1` — chat completions, models, the guard | API key |
+| `api.tileward.com` | `/v1` — the guard | API key |
 | `app.tileward.com` | `/auth/*` and `/api/*` — the account surface | console session |
 | `context.tileward.com` | Tileward Context and Documents, over MCP | API key |
 
 `api.tileward.com` serves `/v1` **only**. Anything else answers `404 wrong_host` — it is not a
 routing accident you can work around, and a `404` from it does not mean the endpoint is gone.
+
+Tileward Models come with enterprise and system-integrator deployments, in your cloud, on-prem or
+air-gapped. Their `/v1` answers chat completions
+and models on your own address: set it as below.
 
 ## You do not route this by hand
 
@@ -19,7 +23,7 @@ One client owns all three.
 
 ```python
 tw = Tileward()
-tw.chat.say("...")        # api.tileward.com/v1/chat/completions
+tw.chat.say("...")        # your deployment's /v1/chat/completions
 tw.account.get()          # app.tileward.com/api/account
 tw.context.recall("...")  # context.tileward.com
 ```

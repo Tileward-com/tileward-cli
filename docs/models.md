@@ -1,6 +1,10 @@
 # Tileward Models
 
-An OpenAI-compatible chat surface on `api.tileward.com/v1`. Authenticates with an API key.
+An OpenAI-compatible chat surface on your deployment's `/v1`. Authenticates with an API key.
+
+Tileward Models come with enterprise and system-integrator deployments, in your cloud, on-prem or
+air-gapped. Point the client at
+yours with the settings in [Hosts](hosts.md).
 
 ## Do not hardcode a model id
 
