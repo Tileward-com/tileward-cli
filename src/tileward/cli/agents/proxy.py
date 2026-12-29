@@ -43,7 +43,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import chain
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Optional, Protocol, Tuple
 
 import voluptuous as vol
 
@@ -563,8 +563,14 @@ class Proxy:
             self._thread.join(timeout=5)
 
 
+class Serving(Protocol):
+    def start(self) -> None: ...
+
+    def stop(self) -> None: ...
+
+
 def run_until_stopped(
-    proxy: Proxy,
+    proxy: Serving,
     on_ready: Any,
     stop: Optional[threading.Event] = None,
     watch_parent: bool = True,

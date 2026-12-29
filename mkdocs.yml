@@ -54,6 +54,7 @@ nav:
       - models.md
       - governance.md
       - context.md
+      - Your own model: own-model.md
       - documents.md
       - account.md
   - Library:
