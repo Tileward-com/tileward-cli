@@ -284,6 +284,10 @@ client = OpenAI(base_url=openai_base_url(), api_key="tw_live_...")
 
 That helper exists so nobody has to guess whether `/v1` belongs on the end.
 
+For a model you serve yourself, `tileward.context.ContextTransport` and `twcli context proxy` run
+its chat completions through Tileward Context: see
+[Context in front of your own model](https://tileward-com.github.io/tileward-cli/own-model/).
+
 ## Links
 
 - **Documentation** — [tileward-com.github.io/tileward-cli](https://tileward-com.github.io/tileward-cli/)

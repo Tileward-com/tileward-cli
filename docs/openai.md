@@ -57,6 +57,9 @@ refusal text, with id `chatcmpl-governed` and `finish_reason: "content_filter"`,
 Check the id: a model that declines also finishes with `content_filter`. See
 [Tileward Governance](governance.md).
 
+For a model you serve yourself, [Context in front of your own model](own-model.md) runs an OpenAI
+client's chat completions through Tileward Context on their way to it.
+
 ## Mixing the two
 
 Nothing stops you using both: an OpenAI client for generation, this one for everything around it.

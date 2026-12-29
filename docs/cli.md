@@ -32,6 +32,7 @@ twcli context recall --help
 | `twcli context threads` | every conversation on the account (needs a session) |
 | `twcli context reset` | empty ONE conversation's store |
 | `twcli context purge` | delete every conversation's stored data on this key |
+| `twcli context proxy` | run chat completions through Context on their way to your own model |
 | `twcli docs ls` | list documents on the account |
 | `twcli docs add` | ingest files, or text piped in |
 | `twcli docs rm` | remove documents by source id |

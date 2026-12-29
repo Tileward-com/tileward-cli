@@ -3,6 +3,8 @@
 Keep the conversation, send the model only the part that answers the question. Context speaks MCP
 on `context.tileward.com` and authenticates with an API key.
 
+For a model you serve yourself, see [Context in front of your own model](own-model.md).
+
 ## Scope every call to a conversation
 
 Without one, every thread on the key writes into a single shared store, and a recall in one thread

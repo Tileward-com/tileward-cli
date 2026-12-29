@@ -8,11 +8,14 @@ about to write into the shared default.
 
 from __future__ import annotations
 
+import logging
 import sys
-from typing import Optional
+from typing import Optional, Tuple
 
 import click
 
+from ..._http import STREAM_TIMEOUT
+from ...context import COMPRESS_TIMEOUT, ContextTransport
 from ...resources.context import text_of
 from ..main import Ctx, common, pass_ctx
 from ..output import rows_from, truncate
@@ -235,6 +238,87 @@ def purge(ctx: Ctx, yes: bool) -> None:
     result = ctx.client.context.purge_account()
     ctx.emit(result)
     ctx.out.ok("Purged.")
+
+
+def _address(listen: str) -> Tuple[str, int]:
+    host, _, port = listen.rpartition(":")
+    host = host.strip("[]")
+    if not host or not port.isdigit() or int(port) > 65535:
+        raise click.BadParameter("give HOST:PORT, such as 127.0.0.1:8088.", param_hint="--listen")
+    return host, int(port)
+
+
+@context_group.command("proxy")
+@click.option(
+    "--upstream", required=True,
+    help="Your model's OpenAI-compatible base URL, ending in /v1.",
+)
+@click.option(
+    "--listen", default="127.0.0.1:8088", show_default=True, help="HOST:PORT to serve on.",
+)
+@click.option(
+    "--context-timeout", type=click.FloatRange(min=0.1), default=COMPRESS_TIMEOUT,
+    show_default=True, help="Seconds to wait for Context before sending a turn whole.",
+)
+@click.option(
+    "--timeout", "upstream_timeout", type=click.FloatRange(min=1), default=STREAM_TIMEOUT,
+    show_default=True, help="Seconds to wait for your model.",
+)
+@common()
+@pass_ctx
+def proxy(
+    ctx: Ctx, upstream: str, listen: str, context_timeout: float, upstream_timeout: float
+) -> None:
+    """Run chat completions through Context on their way to your own model.
+
+    Serves an OpenAI-compatible /v1 that forwards to --upstream. Point your app's base URL at it
+    and send X-Tileward-Conversation on each chat request, the same id on every turn of a
+    conversation. Your app's own Authorization header goes to your model; the Tileward key is
+    this profile's. Runs until SIGTERM or SIGINT.
+
+    \b
+      twcli context proxy --upstream http://my-model:8000/v1
+    """
+    from ..agents.proxy import run_until_stopped
+    from ..context_proxy import ContextProxy
+
+    if not upstream.startswith(("http://", "https://")):
+        raise click.BadParameter("give an http:// or https:// URL.", param_hint="--upstream")
+    host, port = _address(listen)
+    client = ctx.client
+    key = client.api_key or client._provide_api_key()
+    if not key:
+        raise click.ClickException(
+            "No API key. Set TILEWARD_API_KEY or store one with `twcli config set-key`."
+        )
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+    logger = logging.getLogger("tileward")
+    logger.addHandler(handler)
+    logger.setLevel(logging.WARNING if ctx.out.quiet else logging.INFO)
+
+    transport = ContextTransport(
+        tileward_key=key, base_url=client.base_url, timeout=context_timeout
+    )
+    try:
+        server = ContextProxy(
+            upstream=upstream, transport=transport, host=host, port=port,
+            timeout=upstream_timeout,
+        )
+    except OSError as exc:
+        transport.close()
+        raise click.ClickException(
+            f"Could not listen on {listen}: {exc.strerror or exc}"
+        ) from exc
+
+    def ready() -> None:
+        ctx.out.note(f"serving {server.base_url} -> {server.upstream}")
+        if host not in ("127.0.0.1", "localhost", "::1"):
+            ctx.out.warn(
+                f"Listening on {host}: anyone who can reach this port uses this key's Context."
+            )
+
+    run_until_stopped(server, ready)
 
 
 def register(cli: click.Group) -> None:
